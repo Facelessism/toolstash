@@ -14,6 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from command_registry import load_commands as load_validated_commands
+
 
 ROOT = Path(__file__).resolve().parent
 COMMANDS_DIR = ROOT / "commands"
@@ -36,40 +38,9 @@ RUNTIMES = {"python", "node", "tsx"}
 
 
 def load_commands():
-    """Load valid command definitions from the commands directory."""
+    """Load and strictly validate the registered command definitions."""
+    return load_validated_commands()
 
-    commands = {}
-
-    for path in COMMANDS_DIR.rglob("*.json"):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-
-            if not isinstance(data, dict):
-                continue
-
-            name = data.get("name")
-            script = data.get("script")
-            runtime = data.get("runtime")
-
-            if not isinstance(name, str) or not name.strip():
-                continue
-
-            if name in commands:
-                continue
-
-            if not isinstance(script, str) or not script.strip():
-                continue
-
-            if runtime not in RUNTIMES:
-                continue
-
-            data["_category"] = path.parent.name
-            commands[name] = data
-
-        except (OSError, json.JSONDecodeError):
-            continue
-
-    return commands
 
 def resolve_script(relative_path):
     """Resolve a configured script, restricting it to the scripts directory."""
@@ -148,50 +119,40 @@ def execute_command(argv):
         EXECUTION_SLOTS.release()
 
 def documentation():
-    """Build the frontend documentation response."""
-
+    """Build the frontend documentation response from command definitions."""
     scripts = {}
     commands = {}
 
     for name, data in load_commands().items():
-        category = (
-            data.get("category")
-            or data.get("_category")
-            or "other"
-        )
-
+        category = data["category"]
         script_path = data["script"]
-
         command_item = {
             "name": name,
             "title": data.get("title") or name,
-            "description": data.get("description", ""),
-            "usage": data.get("usage", name),
+            "description": data["description"],
+            "usage": data["usage"],
             "script": script_path,
         }
-
         commands.setdefault(category, []).append(command_item)
-
         scripts.setdefault(category, {})[script_path] = {
             "name": Path(script_path).name,
-            "title": (
-                data.get("script_title")
-                or Path(script_path).stem.replace("_", " ")
-            ),
-            "description": (
-                data.get("script_description")
-                or data.get("description", "")
-            ),
+            "title": data.get("script_title") or Path(script_path).stem.replace("_", " "),
+            "description": data.get("script_description") or data["description"],
             "script": script_path,
         }
 
+    for grouped in commands.values():
+        grouped.sort(key=lambda item: item["name"].casefold())
+    for grouped in scripts.values():
+        grouped_list = list(grouped.values())
+        grouped_list.sort(key=lambda item: item["name"].casefold())
+
     return {
-        "scripts": {
-            key: list(value.values())
-            for key, value in scripts.items()
-        },
-        "commands": commands,
+        "scripts": {key: sorted(value.values(), key=lambda item: item["name"].casefold())
+                    for key, value in sorted(scripts.items())},
+        "commands": {key: value for key, value in sorted(commands.items())},
     }
+
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "Toolstash/1.0"
@@ -313,6 +274,13 @@ class Handler(BaseHTTPRequestHandler):
                     {"error": "Enter a command."},
                 )
 
+            # Accept both the compact form (`issues owner/repo`) and the
+            # documented form (`toolstash issues owner/repo`).
+            if parts[0] == "toolstash":
+                parts = parts[1:]
+                if not parts:
+                    parts = ["help"]
+
             if parts[0] in {"help", "--help"}:
                 available = sorted(load_commands())
 
@@ -386,6 +354,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    try:
+        registered = load_commands()
+    except ValueError as exc:
+        raise SystemExit(f"Invalid Toolstash command configuration: {exc}") from exc
+
+    print(f"Loaded {len(registered)} commands.", flush=True)
     print(
         f"Toolstash running at http://{HOST}:{PORT}",
         flush=True,

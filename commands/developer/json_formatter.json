@@ -1,6 +1,7 @@
 {
   "name": "json",
   "description": "Validate and format a JSON file.",
+  "usage": "toolstash json <file>",
   "script": "scripts/developer/json_formatter.js",
   "runtime": "node"
 }

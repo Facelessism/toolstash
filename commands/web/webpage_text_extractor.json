@@ -2,5 +2,7 @@
   "name": "webpage-text",
   "description": "Extract readable text from a webpage.",
   "script": "scripts/web/webpage_text_extractor.py",
-  "runtime": "python"
+  "runtime": "python",
+  "usage": "toolstash webpage-text <url>"
 }
+

@@ -1,85 +1,155 @@
 # Toolstash
 
-A lightweight, language-agnostic collection of utility scripts accessible through a single command-line interface.
+Toolstash is a lightweight, language-agnostic collection of utility scripts accessible through a browser-based command bar.
+
+Instead of installing individual tools or remembering different commands, users can enter a command and its arguments through a single web interface. Toolstash executes the corresponding utility on its backend and returns the result.
+
+## Features
+
+- **Browser-based command bar** — Execute utilities directly from the website.
+- **Multi-language execution** — Run Python, JavaScript, and TypeScript utilities.
+- **Command definitions** — Define commands and their metadata using JSON.
+- **Organized utilities** — Browse tools grouped into categories.
+- **Centralized documentation** — Automatically generated script inventory and command reference.
+- **Single deployment** — Frontend, backend, and utility scripts are hosted together.
 
 ## Project Structure
 
 ```text
 toolstash/
-├── cli/          # CLI entry point and execution logic
-├── commands/     # JSON command definitions
-├── scripts/      # Independent utility scripts
-├── output/       # Generated files
-├── COMMANDS.md   # Command reference
-└── README.md
-```
+├── commands/               # JSON command definitions
+│   ├── developer/
+│   ├── github/
+│   ├── misc/
+│   └── web/
+├── scripts/                # Utility implementations
+│   ├── developer/
+│   ├── github/
+│   ├── misc/
+│   └── web/
+├── index.html              # Website interface
+├── style.css               # Website styles
+├── script.js               # Frontend functionality
+├── server.py               # HTTP server and command execution
+├── generate.py             # Documentation generator
+├── COMMANDS.md             # Generated script inventory and command reference
+├── package.json            # Node.js dependencies and scripts
+├── package-lock.json       # Locked Node.js dependencies
+├── requirements.txt        # Python dependencies
+├── Dockerfile              # Container configuration
+└── render.yaml             # Render deployment configuration
+````
 
-## Prerequisites
+## **Prerequisites**
 
 - Python 3.8 or newer
-- Node.js 18 or newer, with npm
-- Internet access for GitHub and web commands
+- Node.js 18 or newer
+- npm
 
-## Installation
+## **Local Setup**
 
-From the project root:
-
-```bash
-npm install --no-save --prefix . tsx@4 qrcode@1
-```
-
-This installs the required Node.js packages locally without adding a package manifest. Install both packages together to avoid one installation removing the other.
-
-The Python utilities currently require no additional packages.
-
-Run Toolstash from the project root:
+Clone the repository:
 
 ```bash
-python3 cli/main.py --help
+git clone <repository-url>
+cd toolstash
 ```
 
-### Optional: Add a `toolstash` command
-
-**macOS and Linux**
-
-Ensure `~/.local/bin` is on your `PATH`.
+Install the Node.js dependencies:
 
 ```bash
-chmod +x cli/main.py
-mkdir -p ~/.local/bin
-ln -s "$PWD/cli/main.py" ~/.local/bin/toolstash
+npm install
 ```
 
-**Windows PowerShell**
-
-Add the following function to your PowerShell profile, replacing the path with your project location:
-
-```powershell
-function toolstash {
-    python "C:\path\to\toolstash\cli\main.py" @args
-}
-```
-
-## Usage
+Start the server:
 
 ```bash
-toolstash --help
-toolstash repo-stats python/cpython
-toolstash json data.json --minify
-toolstash qr "https://example.com"
+npm start
 ```
 
-If you haven't configured the optional command, replace `toolstash` with `python3 cli/main.py`.
+Alternatively:
 
-Generated files are saved in an `output/` directory under your current working directory.
+```bash
+python3 server.py
+```
 
-## External Services
+Open the website in your browser:
 
-- **GitHub:** Commands use the public GitHub API without authentication. Unauthenticated requests are subject to GitHub's rate limits, typically 60 requests per hour per IP address. Large repositories may require multiple requests.
-- **Openverse:** The `images` command uses the [Openverse API](https://openverse.org). Anonymous usage is subject to rate limits, so image searches may occasionally be unavailable.
+```plaintext
+http://localhost:8000
+```
 
-## Documentation
+The default server port is `8000`. It can be overridden using the `PORT` environment variable.
 
-- [COMMANDS.md](COMMANDS.md) — Command reference
-- [CONTRIBUTING.md](CONTRIBUTING.md) — How to add utilities
-- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Community standards
+## **Using Toolstash**
+
+1. Open the Toolstash website.
+2. Enter a command in the command bar.
+3. Provide the required arguments.
+4. Execute the command. You may enter the documented form (`toolstash issues owner/repository`) or omit the `toolstash` prefix (`issues owner/repository`).
+5. View the returned output.
+
+The available commands and their exact usage are documented in `COMMANDS.md`.
+
+## **Available Utilities**
+
+Toolstash currently organizes its utilities into four categories:
+
+| Category  | Description                           |
+| --------- | ------------------------------------- |
+| Developer | Development and programming utilities |
+| GitHub    | GitHub repository utilities           |
+| Misc      | General-purpose utilities             |
+| Web       | Web-related utilities                 |
+
+See `COMMANDS.md` for the complete script inventory and command reference.
+
+## **Adding a Utility**
+
+Toolstash separates utility implementations from their command definitions.
+
+### **1. Create the implementation**
+
+Add the utility script to the appropriate category inside `scripts/`.
+
+For example:
+
+```plaintext
+scripts/
+└── developer/
+    └── example.py
+```
+
+### **2. Create its command definition**
+
+Add a corresponding JSON definition inside `commands/`.
+
+For example:
+
+```plaintext
+commands/
+└── developer/
+    └── example.json
+```
+
+The definition must specify the command name, description, script path, runtime, and exact usage syntax beginning with `toolstash <command>`.
+
+### **3. Regenerate the documentation**
+
+Run:
+
+```bash
+python3 generate.py
+```
+
+This validates every command definition and updates `COMMANDS.md` with each script, command, description, and exact usage line.
+
+Run the integrity tests with `python3 -m unittest discover -s tests -v`. For detailed contribution guidelines, see `CONTRIBUTING.md`.
+
+## **Documentation**
+
+| Document                                                          | Description                             |
+| ----------------------------------------------------------------- | --------------------------------------- |
+| `COMMANDS.md`         | Available scripts and command reference |
+| `CONTRIBUTING.md` | Contribution guidelines                 |
+| CODE_OF_CONDUCT.md                                                | Community standards                     |

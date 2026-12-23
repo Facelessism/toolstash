@@ -2,5 +2,7 @@
   "name": "issues",
   "description": "List open issues from a GitHub repository.",
   "script": "scripts/github/github_open_issues.py",
-  "runtime": "python"
+  "runtime": "python",
+  "usage": "toolstash issues <owner/repository>"
 }
+

@@ -2,5 +2,7 @@
   "name": "qr",
   "description": "Generate a QR code image.",
   "script": "scripts/misc/qr_code_generator.js",
-  "runtime": "node"
+  "runtime": "node",
+  "usage": "toolstash qr \"<text or URL>\""
 }
+

@@ -2,5 +2,6 @@
   "name": "repo-stats",
   "description": "Show basic statistics for a GitHub repository.",
   "script": "scripts/github/github_repository_stats.js",
-  "runtime": "node"
+  "runtime": "node",
+  "usage": "toolstash repo-stats <owner/repository>"
 }

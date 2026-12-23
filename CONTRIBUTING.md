@@ -6,8 +6,9 @@ Contributions of small, focused utilities, improvements and bug fixes are welcom
 
 1. Fork the repository and create a branch.
 2. Make one focused change.
-3. Test your changes directly and through the Toolstash CLI.
-4. Open a pull request describing what changed and how you tested it.
+3. Test the script directly and through the Toolstash command bar.
+4. Run the integrity tests and regenerate the command reference.
+5. Open a pull request describing what changed and how you tested it.
 
 ## Adding a Utility
 
@@ -17,16 +18,14 @@ Place your script inside `scripts/<category>/`, preferably using an existing cat
 
 Keep it independent:
 
-- It must run using its designated runtime without depending on the CLI.
+- It must run using its designated runtime without depending on the web server.
 - It must handle its own arguments and provide a `--help` option.
 - It must return meaningful exit codes.
-- It must not import from `cli/` or contain Toolstash-specific registration, decorators or entry points.
-
-The CLI is responsible for discovering and executing utilities, not defining their internal behaviour.
+- It must not build shell command strings from user-controlled input.
 
 ### 2. Define the command
 
-Create a JSON definition inside `commands/<category>/` using the command name as its filename.
+Create a JSON definition inside `commands/<category>/`. The definition must include the exact public usage syntax, beginning with `toolstash <command>`.
 
 For example, `commands/misc/my-command.json`:
 
@@ -36,39 +35,32 @@ For example, `commands/misc/my-command.json`:
   "description": "One sentence describing what it does.",
   "script": "scripts/misc/my_command.py",
   "runtime": "python",
-  "usage": "my-command <input>"
+  "usage": "toolstash my-command <input>"
 }
 ```
 
-The definition connects a public command to its underlying script.
-
-Ensure that the script path and runtime are correct.
+The definition connects the public command to its implementation and is used by both the backend and documentation generator. Do not add a second command registry elsewhere.
 
 ### 3. Choose the runtime
 
-Use the runtime corresponding to your script:
-
-| Extension | Runtime |
+| Script extension | Runtime |
 |---|---|
 | `.py` | `python` |
 | `.js` | `node` |
 | `.ts` | `tsx` |
 
-Supporting another language requires adding its execution configuration to `RUNTIMES` and `runtime_argv` in `cli/runner.py`.
+The runtime must match the script extension. The required Node.js dependencies are declared in `package.json`.
 
-### 4. Update the documentation
+### 4. Generate documentation and test
 
-Update `README.md` with the new command and its category.
+Run:
 
-Update `COMMANDS.md` with:
+```bash
+python3 generate.py
+python3 -m unittest -v test_toolstash.py
+```
 
-- Command name and description
-- Usage syntax
-- Example invocation
-- Available arguments
-- Relevant behaviour or limitations
-
-If `COMMANDS.md` is generated automatically, update the source definitions and run the documentation generator instead of editing the generated file manually.
+Do not edit `COMMANDS.md` manually. The generator creates it from the JSON definitions.
 
 ## Code Quality
 
@@ -78,16 +70,14 @@ If `COMMANDS.md` is generated automatically, update the source definitions and r
 - Set timeouts for network requests.
 - Write errors and diagnostic messages to `stderr`.
 - Return meaningful exit codes.
-- Never construct shell command strings using user-controlled input.
-- Document any new dependency and its installation requirements in `README.md`.
+- Document new dependencies in `package.json` or `requirements.txt`.
 
 ## Before Submitting
 
-Check that:
-
 - [ ] The script works independently.
-- [ ] The command works through the CLI.
+- [ ] The command works through the Toolstash web command bar.
+- [ ] The command definition has exact usage syntax.
 - [ ] Invalid input and failure cases are handled.
-- [ ] The JSON definition is valid.
-- [ ] Documentation reflects the new behaviour.
+- [ ] `python3 generate.py` succeeds.
+- [ ] `python3 -m unittest -v test_toolstash.py` passes.
 - [ ] No unnecessary dependencies or unrelated changes were introduced.

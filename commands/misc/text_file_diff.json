@@ -2,5 +2,7 @@
   "name": "text-diff",
   "description": "Show added and removed lines between two text files.",
   "script": "scripts/misc/text_file_diff.js",
-  "runtime": "node"
+  "runtime": "node",
+  "usage": "toolstash text-diff <old-file> <new-file>"
 }
+
