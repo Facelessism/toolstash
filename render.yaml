@@ -1,0 +1,13 @@
+
+services:
+  - type: web
+    name: toolstash
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+

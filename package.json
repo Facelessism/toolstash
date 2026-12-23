@@ -1,0 +1,13 @@
+{
+  "name": "toolstash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A collection of utility scripts accessible through a web command bar.",
+  "scripts": {
+    "start": "python3 server.py"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "tsx": "^4.20.0"
+  }
+}
