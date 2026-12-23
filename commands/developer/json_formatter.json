@@ -1,0 +1,6 @@
+{
+  "name": "json",
+  "description": "Validate and format a JSON file.",
+  "script": "scripts/developer/json_formatter.js",
+  "runtime": "node"
+}

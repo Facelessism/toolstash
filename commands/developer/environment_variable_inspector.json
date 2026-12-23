@@ -1,0 +1,6 @@
+{
+  "name": "env",
+  "description": "List environment variables with secrets redacted.",
+  "script": "scripts/developer/environment_variable_inspector.py",
+  "runtime": "python"
+}
