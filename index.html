@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolstash</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="title-wrapper">
+                <div class="smoke" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <h1>TOOLSTASH</h1>
+            </div>
+
+            <p class="tagline">A collection of tools. One command away.</p>
+        </section>
+
+        <section class="command-window">
+
+            <form id="command-form">
+                <span class="prompt">$</span>
+
+                <input
+                    type="text"
+                    id="command-input"
+                    placeholder="Enter a command..."
+                    autocomplete="off"
+                    spellcheck="false"
+                    autofocus
+                    required
+                >
+
+                <button type="submit" id="run-button">Run</button>
+            </form>
+
+            <div id="output" class="output">
+                <span class="placeholder">Output will appear here.</span>
+            </div>
+
+        </section>
+
+        <nav class="documentation-links">
+            <button data-view="scripts">Available scripts</button>
+            <span>·</span>
+            <button data-view="commands">Command reference</button>
+        </nav>
+
+        <section id="documentation" class="documentation hidden">
+            <button id="close-docs" class="close-docs">← Back</button>
+            <h2 id="documentation-title"></h2>
+            <div id="documentation-content"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        Toolstash
+    </footer>
+
+</body>
+</html>
