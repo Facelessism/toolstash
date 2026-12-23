@@ -1,0 +1,6 @@
+{
+  "name": "qr",
+  "description": "Generate a QR code image.",
+  "script": "scripts/misc/qr_code_generator.js",
+  "runtime": "node"
+}
