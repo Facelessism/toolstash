@@ -1,0 +1,6 @@
+{
+  "name": "images",
+  "description": "Download images matching a search query.",
+  "script": "scripts/web/web_image_search_downloader.js",
+  "runtime": "node"
+}
