@@ -2,12 +2,13 @@
 
 Toolstash is a lightweight, language-agnostic collection of utility scripts accessible through a browser-based command bar.
 
-Instead of installing individual tools or remembering different commands, users can enter a command and its arguments through a single web interface. Toolstash executes the corresponding utility on its backend and returns the result.
+Instead of installing individual tools or remembering different commands, users can enter a command and its arguments through a single web interface. Server-side utilities run on the backend, while browser-side utilities operate locally in the visitor's browser.
 
 ## Features
 
 - **Browser-based command bar** — Execute utilities directly from the website.
-- **Multi-language execution** — Run Python, JavaScript, and TypeScript utilities.
+- **Multi-language execution** — Run trusted Python, JavaScript, and TypeScript utilities on the backend.
+- **Browser-side utilities** — Run client-side tools without sending their input to the server.
 - **Command definitions** — Define commands and their metadata using JSON.
 - **Organized utilities** — Browse tools grouped into categories.
 - **Centralized documentation** — Automatically generated script inventory and command reference.
@@ -132,7 +133,7 @@ commands/
     └── example.json
 ```
 
-The definition must specify the command name, description, script path, runtime, and exact usage syntax beginning with `toolstash <command>`.
+Server-side definitions must specify the command name, description, script path, runtime, and exact usage syntax beginning with `toolstash <command>`. Browser-side definitions use `"execution": "client"` and must not define a script or runtime.
 
 ### **3. Regenerate the documentation**
 

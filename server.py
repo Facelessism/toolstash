@@ -125,21 +125,23 @@ def documentation():
 
     for name, data in load_commands().items():
         category = data["category"]
-        script_path = data["script"]
         command_item = {
             "name": name,
             "title": data.get("title") or name,
             "description": data["description"],
             "usage": data["usage"],
-            "script": script_path,
+            "execution": data["execution"],
         }
         commands.setdefault(category, []).append(command_item)
-        scripts.setdefault(category, {})[script_path] = {
-            "name": Path(script_path).name,
-            "title": data.get("script_title") or Path(script_path).stem.replace("_", " "),
-            "description": data.get("script_description") or data["description"],
-            "script": script_path,
-        }
+
+        if data["execution"] == "server":
+            script_path = data["script"]
+            scripts.setdefault(category, {})[script_path] = {
+                "name": Path(script_path).name,
+                "title": data.get("script_title") or Path(script_path).stem.replace("_", " "),
+                "description": data.get("script_description") or data["description"],
+                "script": script_path,
+            }
 
     for grouped in commands.values():
         grouped.sort(key=lambda item: item["name"].casefold())
@@ -305,6 +307,18 @@ class Handler(BaseHTTPRequestHandler):
                     {
                         "error": f"Unknown command: {name}",
                         "exit_code": 127,
+                    },
+                )
+
+            if definition["execution"] == "client":
+                return self.send_json(
+                    400,
+                    {
+                        "error": (
+                            f"'{name}' runs in your browser. Run it from the "
+                            "Toolstash website instead of the server API."
+                        ),
+                        "exit_code": 2,
                     },
                 )
 

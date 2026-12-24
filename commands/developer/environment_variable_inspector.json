@@ -1,7 +1,7 @@
 {
   "name": "env",
-  "description": "List environment variables with secrets redacted.",
-  "usage": "toolstash env",
-  "script": "scripts/developer/environment_variable_inspector.py",
-  "runtime": "python"
+  "description": "Inspect a .env file locally for formatting issues, duplicate keys, empty values, and likely exposed secrets.",
+  "execution": "client",
+  "usage": "toolstash env"
 }
+

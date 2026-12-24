@@ -41,6 +41,8 @@ For example, `commands/misc/my-command.json`:
 
 The definition connects the public command to its implementation and is used by both the backend and documentation generator. Do not add a second command registry elsewhere.
 
+For a browser-side utility, use `"execution": "client"` and omit `script` and `runtime`. Implement the interaction in `script.js` so user-provided content remains in the browser and is not sent to the backend.
+
 ### 3. Choose the runtime
 
 | Script extension | Runtime |
@@ -49,7 +51,7 @@ The definition connects the public command to its implementation and is used by 
 | `.js` | `node` |
 | `.ts` | `tsx` |
 
-The runtime must match the script extension. The required Node.js dependencies are declared in `package.json`.
+The runtime must match the script extension. Browser-side commands do not use a runtime or server-side script. The required Node.js dependencies are declared in `package.json`.
 
 ### 4. Generate documentation and test
 
@@ -57,7 +59,7 @@ Run:
 
 ```bash
 python3 generate.py
-python3 -m unittest -v test_toolstash.py
+python3 -m unittest discover -s tests -v
 ```
 
 Do not edit `COMMANDS.md` manually. The generator creates it from the JSON definitions.
@@ -79,5 +81,6 @@ Do not edit `COMMANDS.md` manually. The generator creates it from the JSON defin
 - [ ] The command definition has exact usage syntax.
 - [ ] Invalid input and failure cases are handled.
 - [ ] `python3 generate.py` succeeds.
-- [ ] `python3 -m unittest -v test_toolstash.py` passes.
+- [ ] `python3 -m unittest discover -s tests -v` passes.
 - [ ] No unnecessary dependencies or unrelated changes were introduced.
+

@@ -3,9 +3,12 @@ FROM node:22-bookworm-slim
 
 WORKDIR /app
 
-# Install Python alongside Node.js
+# Install Python and trusted CA certificates
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 \
+    && apt-get install -y --no-install-recommends \
+        python3 \
+        ca-certificates \
+    && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 # Install production Node.js dependencies
@@ -17,4 +20,3 @@ COPY . .
 
 # Start the Python backend
 CMD ["python3", "server.py"]
-
