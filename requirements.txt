@@ -1,3 +1,4 @@
 # Toolstash Python dependencies
 # No third-party Python packages are currently required.
 # Python 3.8+ is required.
+python-dotenv
